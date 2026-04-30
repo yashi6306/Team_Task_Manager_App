@@ -1,4 +1,4 @@
-import { ClipboardList } from "lucide-react";
+import { BriefcaseBusiness, ClipboardList, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -27,6 +27,22 @@ const Login = () => {
 
   return (
     <main className="auth-page">
+      <section className="auth-showcase">
+        <div className="showcase-badge">
+          <BriefcaseBusiness size={18} />
+          Office Task Suite
+        </div>
+        <h1>Run projects like a calm, organized front office.</h1>
+        <p>
+          Centralize tasks, deadlines, and team ownership with a secure manager
+          dashboard built for everyday coordination.
+        </p>
+        <div className="showcase-list">
+          <span>Project briefs</span>
+          <span>Role-based access</span>
+          <span>Deadline tracking</span>
+        </div>
+      </section>
       <section className="auth-panel">
         <div className="auth-heading">
           <ClipboardList size={34} />
@@ -60,6 +76,11 @@ const Login = () => {
             {submitting ? "Signing in..." : "Sign in"}
           </button>
         </form>
+
+        <div className="auth-note">
+          <ShieldCheck size={16} />
+          JWT secured workspace with encrypted passwords.
+        </div>
 
         <p className="auth-switch">
           New here? <Link to="/signup">Create an account</Link>

@@ -1,4 +1,4 @@
-import { Plus, RefreshCw } from "lucide-react";
+import { ClipboardList, Filter, Plus, RefreshCw, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { apiRequest } from "../api/client.js";
@@ -101,6 +101,9 @@ const ProjectDetail = () => {
             <Link to="/projects">Projects</Link>
           </p>
           <h1>{project?.name || "Project"}</h1>
+          <p className="lead">
+            {members.length} teammates assigned to this project workspace.
+          </p>
         </div>
         <button className="secondary-button" type="button" onClick={loadProject}>
           <RefreshCw size={17} />
@@ -113,6 +116,13 @@ const ProjectDetail = () => {
 
       {isAdmin ? (
         <form className="form task-form" onSubmit={createTask}>
+          <div className="form-title">
+            <ClipboardList size={20} />
+            <div>
+              <strong>Create task memo</strong>
+              <span>Assign ownership, set a due date, and track delivery.</span>
+            </div>
+          </div>
           <div className="form-grid">
             <label>
               Title
@@ -173,6 +183,10 @@ const ProjectDetail = () => {
       ) : null}
 
       <div className="filters">
+        <span className="filter-label">
+          <Filter size={17} />
+          Filter task board
+        </span>
         <label>
           Status
           <select
@@ -201,6 +215,10 @@ const ProjectDetail = () => {
             </select>
           </label>
         ) : null}
+        <span className="member-count">
+          <Users size={16} />
+          {members.length} people
+        </span>
       </div>
 
       {loading ? (

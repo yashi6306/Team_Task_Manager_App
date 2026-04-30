@@ -1,4 +1,11 @@
-import { Edit3, FolderPlus, Trash2, Users } from "lucide-react";
+import {
+  Building2,
+  Edit3,
+  FolderPlus,
+  Layers3,
+  Trash2,
+  Users
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../api/client.js";
@@ -92,8 +99,12 @@ const Projects = () => {
     <section className="page">
       <div className="page-header">
         <div>
-          <p className="eyebrow">Projects</p>
+          <p className="eyebrow">Office portfolio</p>
           <h1>Project management</h1>
+          <p className="lead">
+            Organize team initiatives, assign the right people, and keep every project
+            visible from one desk.
+          </p>
         </div>
       </div>
 
@@ -101,6 +112,13 @@ const Projects = () => {
 
       {isAdmin ? (
         <form className="form project-form" onSubmit={handleSubmit}>
+          <div className="form-title">
+            <Building2 size={20} />
+            <div>
+              <strong>{editingId ? "Update project brief" : "Create project brief"}</strong>
+              <span>Set the scope and choose the people responsible.</span>
+            </div>
+          </div>
           <div className="form-grid">
             <label>
               Name
@@ -158,9 +176,16 @@ const Projects = () => {
         <div className="project-grid">
           {projects.map((project) => (
             <article className="project-card" key={project._id}>
+              <div className="project-icon">
+                <Layers3 size={22} />
+              </div>
               <div>
                 <h2>{project.name}</h2>
                 <p>{project.description || "No description provided."}</p>
+              </div>
+              <div className="project-detail-line">
+                <span>{project.teamMembers.length} teammates</span>
+                <span>Created by {project.createdBy?.name || "Admin"}</span>
               </div>
               <div className="project-members">
                 {project.teamMembers.map((member) => (

@@ -1,4 +1,4 @@
-import { CalendarClock, Trash2 } from "lucide-react";
+import { CalendarClock, FolderKanban, Trash2, UserRound } from "lucide-react";
 import StatusBadge from "./StatusBadge.jsx";
 
 const formatDate = (date) =>
@@ -26,8 +26,14 @@ const TaskList = ({ tasks, onStatusChange, onDelete, canDelete = false }) => {
             </div>
             {task.description ? <p>{task.description}</p> : null}
             <div className="task-meta">
-              <span>{task.project?.name}</span>
-              <span>{task.assignedTo?.name}</span>
+              <span>
+                <FolderKanban size={15} />
+                {task.project?.name}
+              </span>
+              <span>
+                <UserRound size={15} />
+                {task.assignedTo?.name}
+              </span>
               <span className="date-chip">
                 <CalendarClock size={15} />
                 {formatDate(task.dueDate)}
