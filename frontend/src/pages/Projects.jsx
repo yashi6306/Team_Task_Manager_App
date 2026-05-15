@@ -9,12 +9,16 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../api/client.js";
+import EmptyState from "../components/EmptyState.jsx";
+import { ProjectSkeletonGrid } from "../components/Skeleton.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useToast } from "../context/ToastContext.jsx";
 
 const emptyProject = { name: "", description: "", teamMembers: [] };
 
 const Projects = () => {
   const { isAdmin } = useAuth();
+  const toast = useToast();
   const [projects, setProjects] = useState([]);
   const [users, setUsers] = useState([]);
   const [form, setForm] = useState(emptyProject);
@@ -40,6 +44,7 @@ const Projects = () => {
       setUsers(userData.users);
     } catch (err) {
       setError(err.message);
+      toast.error("Could not load projects", err.message);
     } finally {
       setLoading(false);
     }
@@ -71,10 +76,15 @@ const Projects = () => {
       const path = editingId ? `/projects/${editingId}` : "/projects";
       const method = editingId ? "PATCH" : "POST";
       await apiRequest(path, { method, body: form });
+      toast.success(
+        editingId ? "Project updated" : "Project created",
+        `${form.name} is ready in the portfolio.`
+      );
       resetForm();
       loadData();
     } catch (err) {
       setError(err.message);
+      toast.error("Project save failed", err.message);
     }
   };
 
@@ -91,8 +101,13 @@ const Projects = () => {
     const confirmed = window.confirm(`Delete "${project.name}" and all of its tasks?`);
     if (!confirmed) return;
 
-    await apiRequest(`/projects/${project._id}`, { method: "DELETE" });
-    setProjects((current) => current.filter((item) => item._id !== project._id));
+    try {
+      await apiRequest(`/projects/${project._id}`, { method: "DELETE" });
+      setProjects((current) => current.filter((item) => item._id !== project._id));
+      toast.success("Project deleted", `${project.name} was removed.`);
+    } catch (err) {
+      toast.error("Delete failed", err.message);
+    }
   };
 
   return (
@@ -171,7 +186,17 @@ const Projects = () => {
       ) : null}
 
       {loading ? (
-        <div className="screen-message compact">Loading projects...</div>
+        <ProjectSkeletonGrid />
+      ) : projects.length === 0 ? (
+        <EmptyState
+          icon={Layers3}
+          title="No projects yet"
+          message={
+            isAdmin
+              ? "Create your first project brief and assign teammates to it."
+              : "You are not assigned to any projects yet."
+          }
+        />
       ) : (
         <div className="project-grid">
           {projects.map((project) => (

@@ -2,9 +2,11 @@ import { BriefcaseBusiness, ClipboardList, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useToast } from "../context/ToastContext.jsx";
 
 const Login = () => {
   const { login } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
@@ -17,9 +19,11 @@ const Login = () => {
 
     try {
       await login(form.email, form.password);
+      toast.success("Welcome back", "Your workspace is ready.");
       navigate("/");
     } catch (err) {
       setError(err.message);
+      toast.error("Sign in failed", err.message);
     } finally {
       setSubmitting(false);
     }
@@ -58,6 +62,7 @@ const Login = () => {
             Email
             <input
               type="email"
+              autoComplete="email"
               value={form.email}
               onChange={(event) => setForm({ ...form, email: event.target.value })}
               required
@@ -67,6 +72,7 @@ const Login = () => {
             Password
             <input
               type="password"
+              autoComplete="current-password"
               value={form.password}
               onChange={(event) => setForm({ ...form, password: event.target.value })}
               required

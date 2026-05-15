@@ -2,8 +2,10 @@ import { ClipboardList, Filter, Plus, RefreshCw, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { apiRequest } from "../api/client.js";
+import { TaskSkeletonList } from "../components/Skeleton.jsx";
 import TaskList from "../components/TaskList.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useToast } from "../context/ToastContext.jsx";
 
 const emptyTask = {
   title: "",
@@ -16,6 +18,7 @@ const emptyTask = {
 const ProjectDetail = () => {
   const { id } = useParams();
   const { isAdmin } = useAuth();
+  const toast = useToast();
   const [project, setProject] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [form, setForm] = useState(emptyTask);
@@ -50,6 +53,7 @@ const ProjectDetail = () => {
       }));
     } catch (err) {
       setError(err.message);
+      toast.error("Could not load project", err.message);
     } finally {
       setLoading(false);
     }
@@ -68,29 +72,41 @@ const ProjectDetail = () => {
         method: "POST",
         body: form
       });
+      toast.success("Task created", `"${form.title}" has been added to the board.`);
       setForm({ ...emptyTask, assignedTo: members[0]?._id || "" });
       loadProject();
     } catch (err) {
       setError(err.message);
+      toast.error("Task creation failed", err.message);
     }
   };
 
   const updateStatus = async (task, status) => {
-    const data = await apiRequest(`/tasks/${task._id}`, {
-      method: "PATCH",
-      body: { status }
-    });
-    setTasks((current) =>
-      current.map((item) => (item._id === task._id ? data.task : item))
-    );
+    try {
+      const data = await apiRequest(`/tasks/${task._id}`, {
+        method: "PATCH",
+        body: { status }
+      });
+      setTasks((current) =>
+        current.map((item) => (item._id === task._id ? data.task : item))
+      );
+      toast.success("Status updated", `"${task.title}" moved to ${status}.`);
+    } catch (err) {
+      toast.error("Update failed", err.message);
+    }
   };
 
   const deleteTask = async (task) => {
     const confirmed = window.confirm(`Delete "${task.title}"?`);
     if (!confirmed) return;
 
-    await apiRequest(`/tasks/${task._id}`, { method: "DELETE" });
-    setTasks((current) => current.filter((item) => item._id !== task._id));
+    try {
+      await apiRequest(`/tasks/${task._id}`, { method: "DELETE" });
+      setTasks((current) => current.filter((item) => item._id !== task._id));
+      toast.success("Task deleted", `${task.title} was removed.`);
+    } catch (err) {
+      toast.error("Delete failed", err.message);
+    }
   };
 
   return (
@@ -222,7 +238,7 @@ const ProjectDetail = () => {
       </div>
 
       {loading ? (
-        <div className="screen-message compact">Loading project...</div>
+        <TaskSkeletonList />
       ) : (
         <TaskList
           tasks={tasks}

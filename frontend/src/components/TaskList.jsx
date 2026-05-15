@@ -1,4 +1,5 @@
-import { CalendarClock, FolderKanban, Trash2, UserRound } from "lucide-react";
+import { CalendarClock, FolderKanban, Inbox, Trash2, UserRound } from "lucide-react";
+import EmptyState from "./EmptyState.jsx";
 import StatusBadge from "./StatusBadge.jsx";
 
 const formatDate = (date) =>
@@ -10,9 +11,33 @@ const formatDate = (date) =>
 
 const isOverdue = (task) => task.status !== "Done" && new Date(task.dueDate) < new Date();
 
+const getDaysUntilDue = (date) => {
+  const due = new Date(date);
+  const today = new Date();
+  due.setHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
+
+  return Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+};
+
+const dueLabel = (task) => {
+  if (task.status === "Done") return "Completed";
+  const days = getDaysUntilDue(task.dueDate);
+  if (days < 0) return `${Math.abs(days)}d overdue`;
+  if (days === 0) return "Due today";
+  if (days === 1) return "Due tomorrow";
+  return `${days}d left`;
+};
+
 const TaskList = ({ tasks, onStatusChange, onDelete, canDelete = false }) => {
   if (!tasks.length) {
-    return <div className="empty-state">No tasks match this view.</div>;
+    return (
+      <EmptyState
+        icon={Inbox}
+        title="No tasks in this view"
+        message="Adjust filters or create a task to start filling this workspace."
+      />
+    );
   }
 
   return (
@@ -23,6 +48,9 @@ const TaskList = ({ tasks, onStatusChange, onDelete, canDelete = false }) => {
             <div className="task-title-line">
               <h3>{task.title}</h3>
               <StatusBadge status={task.status} />
+              <span className={`due-pill ${isOverdue(task) ? "is-late" : ""}`}>
+                {dueLabel(task)}
+              </span>
             </div>
             {task.description ? <p>{task.description}</p> : null}
             <div className="task-meta">

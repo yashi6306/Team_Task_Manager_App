@@ -5,7 +5,15 @@ const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <div className="screen-message">Loading workspace...</div>;
+    return (
+      <div className="boot-screen">
+        <div className="boot-card">
+          <span className="boot-logo">TT</span>
+          <strong>Opening workspace</strong>
+          <div className="boot-progress" />
+        </div>
+      </div>
+    );
   }
 
   if (!user) {

@@ -8,11 +8,14 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { apiRequest } from "../api/client.js";
+import { StatSkeletonGrid, TaskSkeletonList } from "../components/Skeleton.jsx";
 import TaskList from "../components/TaskList.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useToast } from "../context/ToastContext.jsx";
 
 const Dashboard = () => {
   const { user } = useAuth();
+  const toast = useToast();
   const [tasks, setTasks] = useState([]);
   const [counts, setCounts] = useState({ completed: 0, pending: 0, overdue: 0 });
   const [loading, setLoading] = useState(true);
@@ -28,6 +31,7 @@ const Dashboard = () => {
       setCounts(data.counts);
     } catch (err) {
       setError(err.message);
+      toast.error("Could not load dashboard", err.message);
     } finally {
       setLoading(false);
     }
@@ -38,14 +42,19 @@ const Dashboard = () => {
   }, []);
 
   const updateStatus = async (task, status) => {
-    const data = await apiRequest(`/tasks/${task._id}`, {
-      method: "PATCH",
-      body: { status }
-    });
-    setTasks((current) =>
-      current.map((item) => (item._id === task._id ? data.task : item))
-    );
-    loadDashboard();
+    try {
+      const data = await apiRequest(`/tasks/${task._id}`, {
+        method: "PATCH",
+        body: { status }
+      });
+      setTasks((current) =>
+        current.map((item) => (item._id === task._id ? data.task : item))
+      );
+      toast.success("Task updated", `"${task.title}" moved to ${status}.`);
+      loadDashboard();
+    } catch (err) {
+      toast.error("Update failed", err.message);
+    }
   };
 
   const completionRate =
@@ -81,7 +90,10 @@ const Dashboard = () => {
 
       {error ? <div className="alert error">{error}</div> : null}
 
-      <div className="stats-grid">
+      {loading ? (
+        <StatSkeletonGrid />
+      ) : (
+        <div className="stats-grid">
         <article className="stat-card">
           <ListTodo size={22} />
           <span>Pending</span>
@@ -116,14 +128,15 @@ const Dashboard = () => {
               : "No overdue work in your current queue."}
           </small>
         </article>
-      </div>
+        </div>
+      )}
 
       <div className="section-heading">
         <h2>My tasks</h2>
       </div>
 
       {loading ? (
-        <div className="screen-message compact">Loading tasks...</div>
+        <TaskSkeletonList />
       ) : (
         <TaskList tasks={tasks} onStatusChange={updateStatus} />
       )}

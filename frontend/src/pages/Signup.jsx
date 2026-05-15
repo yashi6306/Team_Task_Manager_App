@@ -2,9 +2,11 @@ import { ClipboardCheck, ShieldCheck, UsersRound } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useToast } from "../context/ToastContext.jsx";
 
 const Signup = () => {
   const { signup } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
@@ -22,9 +24,11 @@ const Signup = () => {
 
     try {
       await signup(form);
+      toast.success("Account created", "Your workspace account is ready.");
       navigate("/");
     } catch (err) {
       setError(err.message);
+      toast.error("Signup failed", err.message);
     } finally {
       setSubmitting(false);
     }
@@ -62,6 +66,7 @@ const Signup = () => {
           <label>
             Name
             <input
+              autoComplete="name"
               value={form.name}
               onChange={(event) => setForm({ ...form, name: event.target.value })}
               required
@@ -71,6 +76,7 @@ const Signup = () => {
             Email
             <input
               type="email"
+              autoComplete="email"
               value={form.email}
               onChange={(event) => setForm({ ...form, email: event.target.value })}
               required
@@ -80,6 +86,7 @@ const Signup = () => {
             Password
             <input
               type="password"
+              autoComplete="new-password"
               minLength={8}
               value={form.password}
               onChange={(event) => setForm({ ...form, password: event.target.value })}

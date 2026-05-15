@@ -1,16 +1,20 @@
 import {
+  Activity,
   BriefcaseBusiness,
   Building2,
   FolderKanban,
   LayoutDashboard,
   LogOut,
-  Search
+  Moon,
+  Sun
 } from "lucide-react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useTheme } from "../context/ThemeContext.jsx";
 
 const Layout = () => {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const initials = user.name
     .split(" ")
@@ -69,11 +73,22 @@ const Layout = () => {
 
       <main className="content">
         <header className="topbar">
-          <div className="search-box">
-            <Search size={18} />
-            <span>Search projects, tasks, or teammates</span>
+          <div className="workspace-status">
+            <Activity size={18} />
+            <div>
+              <strong>Production workspace</strong>
+              <span>Projects, tasks, and team access are synced in real time</span>
+            </div>
           </div>
           <div className="topbar-user">
+            <button
+              className="icon-button"
+              type="button"
+              onClick={toggleTheme}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            >
+              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
             <span className="avatar">{initials}</span>
             <div>
               <strong>{user.name}</strong>
